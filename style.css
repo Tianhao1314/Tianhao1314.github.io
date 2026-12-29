@@ -139,17 +139,20 @@ html[lang=zh-CN] p{line-height:1.83}
 .codec-results tbody th{font-weight:600;font-size:.94rem}
 .codec-results small{display:block;color:var(--muted);font-weight:400;font-size:.86em;margin-top:3px}
 .codec-results td{font-weight:600;color:var(--teal);font-size:1.16rem}
-.codec-results tr:last-child td{font-size:1.32rem}
-.codec-results tbody tr:last-child{background:#f2f5ee}
+.codec-results .full-codec td{font-size:1.32rem}
+.codec-results .full-codec tbody tr:first-child{background:#f2f5ee}
+.codec-results h3{margin:28px 0 10px;font:normal clamp(1.48rem,3vw,1.88rem)/1.2 var(--serif);text-wrap:balance}
+.codec-results h3 span{display:inline-block}
+.codec-results p{max-width:85ch}
 .codec-results .luma-stat,#show-luma:checked~table .color-stat{display:none}
 #show-luma:checked~table .luma-stat{display:inline}
-#codec-protocol{font-size:.85rem;color:var(--muted);margin:12px 0 0;max-width:96ch}
+#codec-protocol,.comparison-note{font-size:.85rem;color:var(--muted);margin:12px 0 0;max-width:96ch}
 @media(max-width:620px){
  #compression{padding:34px 0}
  #compression>p{font-size:.96rem}
  .codec-results th:first-child{width:53%}
  .codec-results th,.codec-results td{padding:10px 4px}
- .codec-results td,.codec-results tr:last-child td{font-size:1.02rem}
+ .codec-results td,.codec-results .full-codec td{font-size:1.02rem}
  .codec-results tbody th{font-size:.87rem}
  .codec-results thead{font-size:.78rem}
  .metric-tag{display:none}

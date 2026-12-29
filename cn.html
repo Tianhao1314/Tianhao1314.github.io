@@ -22,7 +22,8 @@
 <h1>吴天昊 <span lang="en">Tianhao Wu</span></h1>
 <p class="lead">面向具身智能的世界模型</p>
 <p>我正在申请<strong>世界模型</strong>方向的博士，希望研究如何用紧凑的三维场景表征，让机器人在行动前预测物体会怎样运动。</p>
-<p>我在德国埃尔朗根–纽伦堡大学（FAU）攻读机电一体化硕士，预计于 2027 年 2 月毕业。已有研究涵盖点云颜色压缩、运动预测与系统辨识。</p>
+<p>我在德国埃尔朗根–纽伦堡大学（FAU）攻读机电一体化硕士，预计于 2027 年 2 月毕业。</p>
+<p>我主导开发了点云颜色编解码器。在 10 位 8iVFB 和 Owlii 测试中，它的<strong>率失真性能均居参评方法首位（SOTA）</strong>。</p>
 <div class="more" id="links"><a href="#compression">硕士研究与实验结果 ↓</a><a href="mailto:Tianhao.Wu.Mechatronik@outlook.com">邮件联系</a><a href="https://github.com/Tianhao1314">GitHub 主页 ↗</a></div>
 </div><img class="portrait" src="photo.png" width="180" height="180" alt="吴天昊">
 </section>
@@ -35,26 +36,35 @@
 <a href="notes.html#multimodal">阅读多模态预测笔记（英文） →</a>
 </div>
 <section id="compression" aria-labelledby="color-title">
-<div class="eyebrow">硕士研究<span> / </span>点云颜色压缩</div>
-<h2 id="color-title">粗尺度多用一些比特，能降低总码率吗？</h2>
-<p><strong>我主导了方法设计和实验。</strong>基于 <a href="https://github.com/NJUVISION/Unicorn">Unicorn</a>，我用 PyTorch 改进了点云编解码器，训练出一个覆盖九个码率工作点的模型。</p>
-<p>我发现，原模型利用粗尺度的重建结果预测颜色，但下一步在决定保留哪些细节时，只能看到预测误差。我提出让这一步也能利用粗尺度信息。为了单独检验这个想法，我分别训练了有、无这项输入的两个模型。</p>
-<p><strong>为什么总码率会下降？</strong>我逐层统计了实际写入码流的比特数。模型学会了把更多比特分配给粗尺度，细尺度编码剩余误差所需的比特随之减少，省下的比特超过了前期的额外开销。</p>
+<div class="eyebrow">硕士研究<span> / </span>三维视觉</div>
+<h2 id="color-title">点云颜色压缩</h2>
+<p>我用 PyTorch 设计并实现了<strong>一个覆盖九个码率工作点的模型</strong>。在 10 位 8iVFB 和 Owlii 两组测试中，它的率失真性能均居参评方法首位（SOTA）。在相同 YUV-PSNR 下，八个静态测试帧的属性码率均低于 MPEG G-PCC v23 和 <a href="https://github.com/NJUVISION/Unicorn">Unicorn</a>。</p>
 <fieldset class="codec-results">
 <legend>相同质量下节省的属性码率</legend>
 <span class="metric-tag">质量指标</span>
 <input id="show-color" type="radio" name="quality" checked><label for="show-color">YUV-PSNR (6:1:1)</label>
 <input id="show-luma" type="radio" name="quality"><label for="show-luma">Y-PSNR</label>
-<table aria-describedby="codec-protocol">
-<caption><span class="color-stat">相同质量下节省的属性码率 · YUV-PSNR (6:1:1)</span><span class="luma-stat">相同质量下节省的属性码率 · Y-PSNR</span></caption>
-<thead><tr><th scope="col">实验与对照</th><th scope="col">8iVFB</th><th scope="col">Owlii</th></tr></thead>
+<table class="full-codec" aria-describedby="codec-protocol">
+<caption><span class="color-stat">与完整模型对比的基线 · 平均属性码率节省比例 · YUV-PSNR (6:1:1)</span><span class="luma-stat">与完整模型对比的基线 · 平均属性码率节省比例 · Y-PSNR</span></caption>
+<thead><tr><th scope="col">与完整模型对比的基线</th><th scope="col">8iVFB</th><th scope="col">Owlii</th></tr></thead>
+<tbody>
+<tr><th scope="row">MPEG G-PCC v23<small>TMC13 · C1 条件 · RAHT · 六档量化参数</small></th><td><span class="color-stat">34.4%</span><span class="luma-stat">39.9%</span></td><td><span class="color-stat">38.5%</span><span class="luma-stat">41.7%</span></td></tr>
+<tr><th scope="row">Unicorn<small>三个公开模型，共九档码率</small></th><td><span class="color-stat">17.1%</span><span class="luma-stat">20.1%</span></td><td><span class="color-stat">14.6%</span><span class="luma-stat">17.4%</span></td></tr>
+</tbody>
+</table>
+<p id="codec-protocol">每个数据集有四个序列，各取一帧，几何精度为 10 位，颜色精度为 8 位。我在每对曲线共同覆盖的质量区间内逐帧计算 BD-rate，再对四帧取平均。节省比例只计算颜色属性，不包含几何码率。</p>
+<h3><span>粗尺度多用比特，</span><span>总码率为何反而下降？</span></h3>
+<p>我发现，原模型利用粗尺度的重建结果预测颜色，但下一步在决定保留哪些细节时，只能看到预测误差。我提出让这一步也能利用粗尺度信息。为了单独检验这个想法，我分别训练了有、无这项输入的两个模型。</p>
+<p>我逐层统计了实际写入码流的比特数。模型学会了把更多比特分配给粗尺度，细尺度编码剩余误差所需的比特随之减少，省下的比特超过了前期的额外开销。</p>
+<table class="controlled" aria-describedby="codec-protocol">
+<caption><span class="color-stat">消融实验与对照 · 平均属性码率节省比例 · YUV-PSNR (6:1:1)</span><span class="luma-stat">消融实验与对照 · 平均属性码率节省比例 · Y-PSNR</span></caption>
+<thead><tr><th scope="col">消融实验与对照</th><th scope="col">8iVFB</th><th scope="col">Owlii</th></tr></thead>
 <tbody>
 <tr><th scope="row">编码器引入粗尺度信息<small>对照为单独训练、未引入该信息的模型</small></th><td><span class="color-stat">12.5%</span><span class="luma-stat">13.9%</span></td><td><span class="color-stat">12.5%</span><span class="luma-stat">13.3%</span></td></tr>
 <tr><th scope="row">两阶段熵编码<small>对照为同一模型的单阶段熵编码</small></th><td><span class="color-stat">3.6%</span><span class="luma-stat">3.6%</span></td><td><span class="color-stat">4.6%</span><span class="luma-stat">4.6%</span></td></tr>
-<tr><th scope="row">完整模型<small>对照为覆盖不同码率范围的三个公开 Unicorn 模型</small></th><td><span class="color-stat">17.1%</span><span class="luma-stat">20.1%</span></td><td><span class="color-stat">14.6%</span><span class="luma-stat">17.4%</span></td></tr>
 </tbody>
 </table>
-<p id="codec-protocol">三行使用不同的对照，节省比例不能相加。每个数据集取四个序列，每个序列选一帧，几何精度为 10 位。我在九个码率工作点测量实际颜色码流，逐帧计算 BD-rate，再对四帧的节省比例取平均。</p>
+<p class="comparison-note">两组实验分别检验一项设计。各组的对照不同，节省比例不能相加。</p>
 </fieldset>
 <p><strong>两阶段熵编码的代价。</strong>我用第一阶段已解码的值辅助压缩剩余部分。重建颜色保持不变，码率进一步降低，但在 NVIDIA A100 上，解码耗时增加了 43%–44%。我还在计时实验中逐比特核对了编码端和解码端的重建结果，确认二者一致。</p>
 <div class="more"><a href="https://github.com/Tianhao1314/Tianhao1314/blob/main/research/point-cloud-color.md">研究设计与对照实验（英文）</a><a href="https://github.com/Tianhao1314/pcc-eval-toolkit/blob/main/README.zh-CN.md">评测工具</a></div>
