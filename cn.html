@@ -10,6 +10,7 @@
 <link rel="alternate" hreflang="zh-CN" href="https://tianhao1314.github.io/cn.html">
 <link rel="stylesheet" href="style.css">
 <script defer src="sample.js"></script><script defer src="experiment.js"></script>
+<script defer src="rd-plot.js"></script>
 </head>
 <body>
 <header><nav aria-label="主导航">
@@ -53,6 +54,27 @@
 </tbody>
 </table>
 <p id="codec-protocol">每个数据集有四个序列，各取一帧，几何精度为 10 位，颜色精度为 8 位。我在每对曲线共同覆盖的质量区间内逐帧计算 BD-rate，再对四帧取平均。节省比例只计算颜色属性，不包含几何码率。</p>
+<div id="rd-explorer" hidden>
+<div class="rd-panels">
+<figure>
+<figcaption>率失真曲线</figcaption>
+<select id="rd-frame" aria-label="选择测试帧"></select>
+<div class="rd-key"><span>△ G-PCC v23</span><span>○ Unicorn</span><span>◆ 我的模型</span></div>
+<svg id="rd-curve" role="img" aria-describedby="rd-summary rd-values"></svg>
+<div class="rd-readout" aria-live="polite"><strong id="rd-summary"></strong><div id="rd-values"></div></div>
+</figure>
+<figure>
+<figcaption>逐帧 BD-rate（%）</figcaption>
+<div id="rd-comparisons"></div>
+<div class="bd-row bd-scale" aria-hidden="true"><span><i>−60</i><i>−40</i><i>−20</i><i>0</i></span></div>
+<p>点选任意一行可查看相应曲线。点越靠左，节省的码率越多。上方表格用正数表示平均节省比例。</p>
+</figure>
+</div>
+<button type="button" id="rd-toggle" aria-controls="rd-numbers" aria-expanded="false">查看 24 个实测点</button>
+<div id="rd-numbers" hidden></div>
+<p>标记代表实测点，连线仅用于读图。计算 BD-rate 时，我对各自的对数码率做 Akima 插值，在共同的 PSNR 区间内对两条曲线之差积分。</p>
+</div>
+<p class="rd-credit">测试数据 · 8iVFB © 8i Corporation, d’Eon et al., MPEG m40059 (2017) · <a href="https://mpeg.expert/pcc/index.html%3Fpage_id=1083.html">Owlii</a> © Owlii Inc., Xu et al., MPEG m41658 (2017)</p>
 <h3><span>粗尺度多用比特，</span><span>总码率为何反而下降？</span></h3>
 <p>我发现，原模型利用粗尺度的重建结果预测颜色，但下一步在决定保留哪些细节时，只能看到预测误差。我提出让这一步也能利用粗尺度信息。为了单独检验这个想法，我分别训练了有、无这项输入的两个模型。</p>
 <p>我逐层统计了实际写入码流的比特数。模型学会了把更多比特分配给粗尺度，细尺度编码剩余误差所需的比特随之减少，省下的比特超过了前期的额外开销。</p>

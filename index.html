@@ -10,6 +10,7 @@
 <link rel="alternate" hreflang="zh-CN" href="https://tianhao1314.github.io/cn.html">
 <link rel="stylesheet" href="style.css">
 <script defer src="sample.js"></script><script defer src="experiment.js"></script>
+<script defer src="rd-plot.js"></script>
 </head>
 <body>
 <header><nav aria-label="Main">
@@ -53,6 +54,27 @@
 </tbody>
 </table>
 <p id="codec-protocol">I used one static frame from each of four sequences per dataset, with 10-bit geometry and 8-bit color. I computed attribute BD-rate over each pair’s shared quality range and averaged the four frame results. The percentages show bitrate savings for color only.</p>
+<div id="rd-explorer" hidden>
+<div class="rd-panels">
+<figure>
+<figcaption>Rate–distortion curve</figcaption>
+<select id="rd-frame" aria-label="Select a test frame"></select>
+<div class="rd-key"><span>△ G-PCC v23</span><span>○ Unicorn</span><span>◆ My model</span></div>
+<svg id="rd-curve" role="img" aria-describedby="rd-summary rd-values"></svg>
+<div class="rd-readout" aria-live="polite"><strong id="rd-summary"></strong><div id="rd-values"></div></div>
+</figure>
+<figure>
+<figcaption>BD-rate by frame (%)</figcaption>
+<div id="rd-comparisons"></div>
+<div class="bd-row bd-scale" aria-hidden="true"><span><i>−60</i><i>−40</i><i>−20</i><i>0</i></span></div>
+<p>Select a row to inspect its curve. Further left means a larger saving. The table above expresses the same savings as positive percentages.</p>
+</figure>
+</div>
+<button type="button" id="rd-toggle" aria-controls="rd-numbers" aria-expanded="false">Show all 24 measurements</button>
+<div id="rd-numbers" hidden></div>
+<p>Markers show measurements. Lines connect adjacent points. I computed BD-rate by integrating the difference in log bitrate with Akima interpolation over the shared PSNR interval.</p>
+</div>
+<p class="rd-credit">Test data · 8iVFB © 8i Corporation, d’Eon et al., MPEG m40059 (2017) · <a href="https://mpeg.expert/pcc/index.html%3Fpage_id=1083.html">Owlii</a> © Owlii Inc., Xu et al., MPEG m41658 (2017)</p>
 <h3>Can spending more bits early save bits overall?</h3>
 <p>I noticed that Unicorn used a coarse reconstruction to predict color, but the next stage saw only the prediction error. I proposed giving this stage access to the coarse reconstruction too. To isolate the effect, I trained one model with this input and one without it.</p>
 <p><strong>What changed?</strong> I counted the bits spent at each resolution. The model learned to spend more on a coarse description. At finer scales it used fewer bits to correct the remaining errors. Those savings exceeded the initial cost.</p>
