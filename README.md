@@ -1,38 +1,24 @@
-# Tianhao1314.github.io
+# Tianhao Wu · Research website
 
-Source for my personal site → **<https://tianhao1314.github.io>**
+[English](https://tianhao1314.github.io/) · [简体中文](https://tianhao1314.github.io/cn.html)
 
-A single-page static site (plain HTML + inline CSS) hosting an about page
-and a blog on **deep learning for control, robotics, and teleoperation**.
+A bilingual portfolio of public work in 3D vision, point cloud compression and reproducible evaluation. The pages use plain HTML, CSS and JavaScript. No build, third-party scripts or tracking are required.
 
-## Stack
+## Explore the occupancy experiment
 
-- Plain HTML / CSS — one `index.html`, no build step, no JS framework
-- Hosted on GitHub Pages (`main` branch, `/` root)
+[Try the plot](https://tianhao1314.github.io/#experiment) or reproduce the two synthetic datasets with [pcc-corpus-probe](https://github.com/Tianhao1314/pcc-corpus-probe#install-and-run). The demo compares the occupied child count of each occupied parent voxel at seven octree levels. The bars use the full histograms from four clouds per group. The two small illustrations show samples of the input geometries.
 
-## Contents
-
-| File | Purpose |
-|---|---|
-| `index.html` | The site itself |
-| `blog_post.md` | Markdown source of the current post: *"Predicting What the Operator Means: Physics-Constrained Tele-Impedance Delay Compensation"* |
-| `architecture.svg` | Architecture diagram referenced in the blog post |
-| `photo.png` | Header portrait |
-
-## Updating
-
-Edit, commit, push — GitHub Pages redeploys in ~30 seconds.
+To refresh the plot after running the example, use the JSON report and the first PLY file from each generated directory.
 
 ```bash
-git add .
-git commit -m "Update"
-git push
+python tools/export_example.py report/shift.json demo/surfaces demo/scanlines > sample.js
+python -m http.server 8000
 ```
 
-## About
+The exporter uses Python and the public probe package. The browser only reads the small static export. It does not need the Python package.
 
-M.Sc. Mechatronics student at FAU Erlangen-Nürnberg.
-Interests: power electronics, control, and deep learning — with a current
-focus on learning-based methods for robotic teleoperation and motor control.
+## Pages
 
-More on the [site](https://tianhao1314.github.io).
+- `index.html` and `cn.html` contain the English and Chinese versions. The old `en.html` link still works.
+- `style.css`, `sample.js` and `experiment.js` provide the layout, example data and interactive figure.
+- [Earlier writing](notes.html) collects independent simulation and robotics notes.
