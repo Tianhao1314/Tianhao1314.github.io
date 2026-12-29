@@ -119,3 +119,40 @@ html[lang=zh-CN] p{line-height:1.83}
  #dynamics{padding:34px 0}
  #dynamics .more{font-size:.84rem}
 }
+
+/* Master's research */
+#compression{padding:42px 0;border-bottom:1px solid var(--line)}
+#compression h2{font-size:clamp(1.86rem,3.5vw,2.38rem);text-wrap:balance}
+#compression>p{margin-top:12px;max-width:85ch}
+#links a:first-child{font-weight:650}
+.codec-results{min-width:0;margin:24px 0 18px;padding:0;border:0}
+.codec-results legend{font-weight:650;padding:0;margin-bottom:8px;font-size:1.04rem}
+.codec-results label,.metric-tag{font-size:.86rem;color:var(--muted)}
+.codec-results input{accent-color:var(--teal);margin:0 6px 0 14px;cursor:pointer;vertical-align:middle}
+.codec-results input:checked+label{color:var(--teal);font-weight:650}
+.codec-results label{cursor:pointer;display:inline-block}
+.codec-results table{margin-top:12px;line-height:1.36;table-layout:fixed;border-top:1px solid var(--line)}
+.codec-results caption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.codec-results th,.codec-results td{padding:12px 15px}
+.codec-results th:first-child{text-align:left;width:61%}
+.codec-results thead{background:#edf3f0;color:#3b5f5f;font-size:.84rem}
+.codec-results tbody th{font-weight:600;font-size:.94rem}
+.codec-results small{display:block;color:var(--muted);font-weight:400;font-size:.86em;margin-top:3px}
+.codec-results td{font-weight:600;color:var(--teal);font-size:1.16rem}
+.codec-results tr:last-child td{font-size:1.32rem}
+.codec-results tbody tr:last-child{background:#f2f5ee}
+.codec-results .luma-stat,#show-luma:checked~table .color-stat{display:none}
+#show-luma:checked~table .luma-stat{display:inline}
+#codec-protocol{font-size:.85rem;color:var(--muted);margin:12px 0 0;max-width:96ch}
+@media(max-width:620px){
+ #compression{padding:34px 0}
+ #compression>p{font-size:.96rem}
+ .codec-results th:first-child{width:53%}
+ .codec-results th,.codec-results td{padding:10px 4px}
+ .codec-results td,.codec-results tr:last-child td{font-size:1.02rem}
+ .codec-results tbody th{font-size:.87rem}
+ .codec-results thead{font-size:.78rem}
+ .metric-tag{display:none}
+ .codec-results input{margin-left:10px}
+ .codec-results #show-color{margin-left:0}
+}

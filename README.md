@@ -2,7 +2,7 @@
 
 [English](https://tianhao1314.github.io/) · [简体中文](https://tianhao1314.github.io/cn.html)
 
-My PhD interests are world models, 3D vision and embodied AI. This site separates these research interests from my completed work on [motion prediction](https://tianhao1314.github.io/#dynamics) and point cloud compression.
+My PhD interests are world models, 3D vision and embodied AI. I led the design and evaluation of a point cloud color codec for my master’s research. [Compare the experiments](https://tianhao1314.github.io/#compression) or [read the study](https://github.com/Tianhao1314/Tianhao1314/blob/main/research/point-cloud-color.md). My [motion prediction study](https://tianhao1314.github.io/#dynamics) uses synthetic signals.
 
 The [multimodal prediction note](https://tianhao1314.github.io/notes.html#multimodal) discusses the difference between rolling a model forward with supplied inputs and forecasting from past observations.
 

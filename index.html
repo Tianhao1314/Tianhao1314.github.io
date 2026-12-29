@@ -22,8 +22,8 @@
 <h1>Tianhao Wu <span lang="zh-CN">吴天昊</span></h1>
 <p class="lead">World models for embodied AI</p>
 <p>I’m seeking a PhD position in <strong>world models</strong>. I want to study how a robot can use a compact 3D representation of its surroundings to predict the consequences of its actions.</p>
-<p>I’m completing an M.Sc. in Mechatronics at FAU Erlangen-Nürnberg, Germany, with graduation expected in February 2027. My work spans point cloud compression, motion prediction and system identification.</p>
-<div class="more" id="links"><a href="mailto:Tianhao.Wu.Mechatronik@outlook.com">Email me</a><a href="https://github.com/Tianhao1314">GitHub profile ↗</a></div>
+<p>I’m completing an M.Sc. in Mechatronics at FAU Erlangen-Nürnberg, Germany, with graduation expected in February 2027. My research spans point cloud color compression, motion prediction and system identification.</p>
+<div class="more" id="links"><a href="#compression">Master’s research and results ↓</a><a href="mailto:Tianhao.Wu.Mechatronik@outlook.com">Email me</a><a href="https://github.com/Tianhao1314">GitHub profile ↗</a></div>
 </div><img class="portrait" src="photo.png" width="180" height="180" alt="Tianhao Wu">
 </section>
 <section id="research">
@@ -31,9 +31,34 @@
 <div class="eyebrow">PhD research interests</div>
 <h2>What should a robot remember before it acts?</h2>
 <p>Imagine two identical blocks. A robot pushes one near its center and the other near a corner with the same force. Which details about shape, motion and contact would a world model need to keep to predict how far each block slides and how much it rotates?</p>
-<p>In my master’s research at FAU, I designed and trained models to compress point cloud colors. I measured the cost of preserving detail for reconstruction. I now want to ask how much of that detail matters for predicting the effects of a sequence of actions.</p>
+<p>My work on compression asked how much information a model needs to reconstruct a scene. For my PhD, I want to study which details matter for predicting the effects of a sequence of actions.</p>
 <a href="notes.html#multimodal">Read my notes on multimodal prediction →</a>
 </div>
+<section id="compression" aria-labelledby="color-title">
+<div class="eyebrow">Master’s research<span> / </span>Point cloud color compression</div>
+<h2 id="color-title">Can spending more bits early save bits overall?</h2>
+<p><strong>I led the method design and experiments.</strong> I extended the <a href="https://github.com/NJUVISION/Unicorn">Unicorn</a> codec in PyTorch and trained a single model across nine rate settings.</p>
+<p>I noticed that Unicorn used a coarse reconstruction to predict color, but the next stage saw only the prediction error. I proposed giving this stage access to the coarse reconstruction too. To isolate the effect, I trained one model with this input and one without it.</p>
+<p><strong>What changed?</strong> I counted the bits spent at each resolution. The model learned to spend more on a coarse description. At finer scales it used fewer bits to correct the remaining errors. Those savings exceeded the initial cost.</p>
+<fieldset class="codec-results">
+<legend>Attribute bitrate saved at matched quality</legend>
+<span class="metric-tag">Quality metric</span>
+<input id="show-color" type="radio" name="quality" checked><label for="show-color">YUV-PSNR (6:1:1)</label>
+<input id="show-luma" type="radio" name="quality"><label for="show-luma">Y-PSNR</label>
+<table aria-describedby="codec-protocol">
+<caption><span class="color-stat">Attribute bitrate saved at matched quality · YUV-PSNR (6:1:1)</span><span class="luma-stat">Attribute bitrate saved at matched quality · Y-PSNR</span></caption>
+<thead><tr><th scope="col">Experiment and reference</th><th scope="col">8iVFB</th><th scope="col">Owlii</th></tr></thead>
+<tbody>
+<tr><th scope="row">Encoder context<small>vs. a separately trained control without this input</small></th><td><span class="color-stat">12.5%</span><span class="luma-stat">13.9%</span></td><td><span class="color-stat">12.5%</span><span class="luma-stat">13.3%</span></td></tr>
+<tr><th scope="row">Two-pass entropy coding<small>vs. the same codec with one pass</small></th><td><span class="color-stat">3.6%</span><span class="luma-stat">3.6%</span></td><td><span class="color-stat">4.6%</span><span class="luma-stat">4.6%</span></td></tr>
+<tr><th scope="row">Full model<small>vs. the three public Unicorn models across their rate ranges</small></th><td><span class="color-stat">17.1%</span><span class="luma-stat">20.1%</span></td><td><span class="color-stat">14.6%</span><span class="luma-stat">17.4%</span></td></tr>
+</tbody>
+</table>
+<p id="codec-protocol">Each row uses a different reference, so the percentages cannot be added. I measured actual color bitstreams at nine rates on one frame from each of four sequences per dataset, all with 10-bit geometry. Each value is the mean BD-rate saving across the four frames.</p>
+</fieldset>
+<p><strong>The cost of a second pass.</strong> I used the values decoded in the first pass to compress the rest. This saved bits without changing the reconstructed colors, but decoding took 43–44% longer on an NVIDIA A100. I checked that the decoder reproduced the encoder’s reconstruction bit for bit in the timing runs.</p>
+<div class="more"><a href="https://github.com/Tianhao1314/Tianhao1314/blob/main/research/point-cloud-color.md">Design and controlled experiments</a><a href="https://github.com/Tianhao1314/pcc-eval-toolkit">Evaluation tools</a></div>
+</section>
 <section id="dynamics">
 <div class="eyebrow">Independent study<span> / </span>Teleoperation simulation</div>
 <h2>Predicting motion from muscle signals</h2>
