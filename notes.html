@@ -3,19 +3,12 @@
 <title>Robotics and control notes · Tianhao Wu</title><link rel="stylesheet" href="style.css"></head>
 <body><main class="archive"><a href="./#notes">← Tianhao Wu</a><h1>Robotics and control notes</h1>
 <p>May 2026 · Independent simulations and design sketches. All sEMG data in these notes are synthetic.</p>
-<article><h3>Robustness check: does SINDy still win when the generator isn&rsquo;t polynomial?</h3>
+<div class="reading-note"><strong>Reading these experiments.</strong> The sequence models take a window of observations. SINDy starts from the known position and stiffness and receives simulated muscle inputs throughout the rollout. These protocols give the models different information. See the <a href="#multimodal">note on multimodal prediction</a> for why that distinction matters.</div>
+<article><h3 id="robustness">How sensitive are the equations to the signal generator?</h3>
       <p class="post-meta">2026-05-19 &mdash; ablation on the SINDy follow-up below</p>
 
       <p>
-        After writing the SINDy follow-up below I went back to a concern that
-        had been sitting at the edge of my own thinking. The synthetic
-        generator I used mixes a <strong>constant linear matrix</strong> from
-        stiffness to sEMG and adds additive heteroscedastic-in-sEMG noise.
-        That data-generating process sits structurally <em>inside</em> SINDy&rsquo;s
-        degree-2 polynomial hypothesis class. A reader who has worked with
-        sparse-regression methods would reasonably ask: did SINDy win because
-        it discovered the generator, or because the generator happened to be
-        in its model class? Until I checked, I couldn&rsquo;t tell.
+        My first generator used a fixed linear map from stiffness to synthetic muscle activity. I wanted to know whether the compact equations I found would still be compact if the signal changed. I kept the task and model settings fixed and compared two observation models.
       </p>
 
       <p>
@@ -116,50 +109,14 @@
             <rect x="560" y="418" width="16" height="14" fill="#d97706"/><text x="582" y="430">hard generator (tanh + fatigue)</text>
           </g>
         </svg>
-        <figcaption>Stiffness error at the 100&nbsp;ms horizon. SINDy is the only method whose error does not change materially between the two generators (+6%); Ridge, ESN, and MLP all degrade by 40&ndash;80%. Full 4&times;3&times;2 table (position + stiffness, three horizons, four methods, both generators) on <a href="https://github.com/Tianhao1314/semg-impedance-prediction#robustness-ablation-may-2026">GitHub</a>.</figcaption>
+        <figcaption>Mean stiffness error at 100 ms. Compare each method across generators. SINDy received simulated inputs throughout the rollout. The other models received observation windows. <a href="https://github.com/Tianhao1314/semg-impedance-prediction#robustness-ablation-may-2026">Full tables and protocol</a>.</figcaption>
       </figure>
 
       <p>
-        <strong>The good news.</strong> SINDy as a predictor holds up. Position
-        error is essentially unchanged across the two generators (3.9 / 3.9
-        mm at 50&nbsp;ms, 7.0 / 7.0, 12.4 / 12.4). Stiffness degrades only
-        marginally (8.5&rarr;8.9, 16.2&rarr;17.1, 29.2&rarr;31.3). The other
-        three methods take a clean hit on stiffness: Ridge +49%, ESN +42%,
-        MLP +82% at 100&nbsp;ms. The mechanism, I think, is that SINDy&rsquo;s
-        discovered position dynamics rely heavily on state-based extrapolation
-        (<code>dx/dt</code> ends up mostly a function of state, not sEMG),
-        so corrupting the sEMG observation barely touches the prediction.
+        At 100 ms, SINDy’s mean position error rounded to <strong>7.0 mm</strong> under both generators. Stiffness error increased from 16.2 to 17.1 N/m. The number of active terms across six equations rose from <strong>44 to 83</strong>. With the linear map the counts were [1, 5, 3, 12, 12, 11]. With saturation, drift and extra noise they were [5, 11, 7, 22, 22, 16].
       </p>
-
       <p>
-        <strong>The qualification I owe the SINDy follow-up below.</strong>
-        The discovered equations grow. On the easy generator SINDy kept
-        [1, 5, 3, 12, 12, 11] nonzero terms across the six state components
-        (44 total). On the hard generator it keeps [5, 11, 7, 22, 22, 16]
-        (83 total) &mdash; nearly twice as dense. The &ldquo;sparse
-        polynomial a human can read&rdquo; framing I leaned on in the post
-        below becomes much weaker once the sEMG isn&rsquo;t linear: a
-        22-term degree-2 polynomial is still much smaller than the full
-        feature library, but it is no longer the kind of equation you would
-        print on a slide and reason about by eye. So that artefact-as-
-        interpretation claim was specific to the linear sEMG&ndash;K map;
-        under realistic sEMG nonlinearity, SINDy still works as a predictor,
-        but it works as a denser curve-fit, not as a transparent equation.
-      </p>
-
-      <p>
-        <strong>What this updates in my own thinking.</strong> Two things.
-        First, on prediction robustness I owe SINDy more credit than I would
-        have given it yesterday &mdash; the accuracy genuinely doesn&rsquo;t
-        care about the kind of observation-model violations I expected to
-        break it. Second, the broader point I had been pulling toward
-        &mdash; that the value of a &ldquo;discoverable&rdquo; dynamics
-        method is the readable artefact, not the headline number &mdash; is
-        not free. The artefact is only readable when the data-generating
-        process itself is close to sparse-polynomial. Real human sEMG
-        presumably isn&rsquo;t, and that is the test the result above does
-        not pass. Code:
-        <a href="https://github.com/Tianhao1314/semg-impedance-prediction/blob/main/sindy_robustness.py"><code>sindy_robustness.py</code></a>.
+        Looking at position error alone, I would have missed how much harder the equations became to inspect. These are separate fits under two simulated observation models. I did not test a single fitted model on unseen human recordings. <a href="https://github.com/Tianhao1314/semg-impedance-prediction/blob/main/sindy_robustness.py">Robustness script</a>.
       </p>
 
       <hr style="border:0; border-top:1px solid var(--border); margin: 28px 0;"/>
@@ -177,38 +134,10 @@
       </p>
 
       <p>
-        The result inverted my expectation. On position error,
-        <strong>SINDy gives 3.9&nbsp;mm at 50&nbsp;ms and 7.0&nbsp;mm
-        at 100&nbsp;ms</strong> &mdash; roughly twice as good as the
-        next method (Ridge) at both windows. ESN takes over at
-        200&nbsp;ms with 10.6&nbsp;mm. On stiffness, SINDy is best at
-        every horizon. LSTM, with ~32&nbsp;k parameters against
-        ~3&nbsp;k training samples, finishes last across the board
-        (22&ndash;24&nbsp;mm) &mdash; the textbook overfitting regime,
-        and simulation does not produce the kind of long-tail
-        nonlinearity that would force a network to earn its capacity.
+        The model takes the current position and stiffness as its initial state. It then uses simulated muscle inputs at 10 ms intervals to update that state. Its mean position errors at 50, 100 and 200 ms were 3.9, 7.0 and 12.4 mm, respectively.
       </p>
-
       <p>
-        What I keep coming back to is not the numbers. It is the
-        artefact: SINDy keeps <em>1 nonzero term</em> in
-        <code>dx/dt</code>, 5 in <code>dy/dt</code>, 3 in
-        <code>dz/dt</code>, and 11&ndash;12 in each stiffness component.
-        These are <strong>sparse polynomials a human can read</strong>.
-        I can print the equation, change one coefficient, see the
-        effect. That is a different research object than the hidden
-        state of an LSTM.
-      </p>
-
-      <p>
-        Where this leaves me: when data is consistent with a compact
-        set of equations, <em>finding</em> those equations is more
-        honest than fitting an input-output map. Whether real
-        human-in-the-loop sEMG behaves that way is the next thing I want
-        to find out. Code and full numbers:
-        <a href="https://github.com/Tianhao1314/semg-impedance-prediction">
-          semg-impedance-prediction
-        </a> on GitHub.
+        The initial fit kept one active term for the x component of velocity, five for y and three for z. That let me inspect how each state update was computed. The <a href="#robustness">generator experiment</a> shows why this simplicity depends on the observation model. <a href="https://github.com/Tianhao1314/semg-impedance-prediction/blob/main/results_sindy.md">Methods and measurements</a>.
       </p>
 
       <hr style="border:0; border-top:1px solid var(--border); margin: 28px 0;"/>
@@ -379,22 +308,10 @@
 
       <hr style="border:0; border-top:1px solid var(--border); margin: 28px 0;"/>
 
-      <h3>Toward Multimodal Predictive Systems for Action-Time Prediction</h3>
-      <p class="post-meta">2026-05-17 (updated 2026-05-18) &mdash; self-directed reflection, building on the SINDy follow-up</p>
-
-      <p>
-        The SINDy follow-up on the sEMG impedance design-space study (see
-        <em>Discovering equations vs fitting them</em> above) left me with a
-        sharper version of a question I had only been gesturing at before. The
-        follow-up replaced LSTM-with-architectural-priors as the protagonist
-        with <strong>SINDy used as a dynamics learner</strong> &mdash; learn
-        <code>d(state)/dt = f(state, sEMG)</code> from data, keep only sparse
-        terms via Lasso, integrate forward to the target horizon. On the same
-        synthetic peg-in-hole data, SINDy gave 3.9&nbsp;mm at 50&nbsp;ms and
-        7.0&nbsp;mm at 100&nbsp;ms &mdash; roughly twice as good as the next
-        method &mdash; while LSTM, with ~32&nbsp;k parameters against ~3&nbsp;k
-        samples, finished last across the board.
-      </p>
+      <h3 id="multimodal">What does a model know when it predicts the next state?</h3>
+      <p class="post-meta">Multimodal prediction · A reflection on my May 2026 teleoperation simulation</p>
+      <p>Suppose I stop a simulated peg insertion at one instant and ask where the peg will be in 100 ms. There are two ways to ask that question. I can give the model the motion and muscle signals observed so far. Or I can give it the current state and a sequence of muscle signals for the next 100 ms. The second version also tells it something about the future.</p>
+      <p>In my experiment the window-based models answer the first question. The SINDy equations answer the second. The simulator even generates the muscle signal with a 60 ms lead relative to stiffness. The numerical gap between methods cannot isolate the effect of the model architecture.</p>
 
       <figure>
         <!-- Inline results SVG. Also exported as results.svg for sharing. -->
@@ -468,57 +385,9 @@
             <rect x="585" y="402" width="16" height="14" fill="#dc2626"/><text x="607" y="414">LSTM</text>
           </g>
         </svg>
-        <figcaption>Position error on a fixed 6/2 train/test split (users 0&ndash;5 train, users 6&ndash;7 test), shared across all four methods. Note this differs from the original 5-method study, which used leave-one-subject-out; the LSTM number here (24.3&nbsp;mm at 200&nbsp;ms) and the LSTM number in the earlier study (28.5&nbsp;mm at 200&nbsp;ms) are not directly comparable.</figcaption>
+        <figcaption>Mean position error for two simulated test users. The methods have different inputs. Compare the change across horizons within each method. <a href="https://github.com/Tianhao1314/semg-impedance-prediction/blob/main/results_sindy.md">Evaluation protocol</a>.</figcaption>
       </figure>
-
-      <p>
-        The numbers matter, but what stuck with me is the <strong>artefact</strong>.
-        SINDy keeps <em>1 nonzero term</em> in <code>dx/dt</code>, 5 in
-        <code>dy/dt</code>, 3 in <code>dz/dt</code>. The full prediction model
-        fits on one page; each equation is a sparse polynomial a human can read,
-        falsify, and retrain in seconds. When the prediction is wrong at
-        200&nbsp;ms, you can look at the equation and tell where the assumption
-        broke. That is a qualitatively different research object from the hidden
-        state of a recurrent network.
-      </p>
-
-      <p>
-        This is what reframes the original &ldquo;safety fallback&rdquo; problem
-        for me. The earlier instinct was that even a low-error learned model has
-        to defer to a classical, energy-based safety controller as a backup,
-        because no one knows how to be accountable for what a black box would
-        do in a situation no one has thought through. Causal ML is the
-        obvious candidate, and I do not want to dismiss it &mdash; I just
-        have not yet, in my reading so far, found a clean way to fit a
-        causal-graph formulation into the kind of inner control loop this
-        problem lives in; that read is provisional. But the SINDy result
-        points to a different path I had not considered before: don&rsquo;t bolt an
-        interpretability layer onto a black-box prediction, don&rsquo;t try to
-        constrain it from the outside &mdash; make the <strong>prediction object
-        itself</strong> something you can inspect.
-      </p>
-
-      <p>
-        The direction that pulls me &mdash; and I want to be upfront, it is an
-        area I am only beginning to read into &mdash; is <strong>multimodal
-        predictive systems</strong> in which the model&rsquo;s belief about the
-        future is itself a physically grounded, observable, checkable artefact.
-        Sparse-polynomial discovery from sensor data is one minimal example: a
-        200&nbsp;ms prediction is a few lines of algebra you can step through.
-        Learned physical simulators are another: a predicted half-second unfolds
-        in 3D and you watch it. They share the property that <em>&ldquo;is this
-        prediction safe to act on?&rdquo;</em> can be answered by inspecting the
-        prediction itself, not by adding an external filter beside it.
-      </p>
-
-      <p>
-        That reframing changes the problem from &ldquo;make the AI prediction
-        more interpretable&rdquo; to &ldquo;make the AI&rsquo;s <em>future</em>
-        the thing we inspect&rdquo;. I do not pretend to know which architectural
-        family &mdash; diffusion priors, video transformers, learned simulators,
-        neural physics &mdash; does this best, or whether the framing survives
-        contact with real human sEMG, which has cross-talk, fatigue drift, and
-        motion artifacts the simulator does not produce. The next phase is to
-        find out. That is exactly why it is the direction I want to spend it on.
-      </p>
+      <p><strong>Why this matters for world models.</strong> A robot can specify a candidate action before it moves. It cannot yet observe the resulting contact or the next camera frame. I want to study representations that let a model anticipate those consequences using only what would be available when choosing the action.</p>
+      <p>My work on point clouds gives me another way to think about the problem. A representation can reconstruct a scene well and still lose a small geometric detail at a contact point. I would like to compare predictions for different actions from the same initial scene, then examine how those predictions change as the representation becomes more compact.</p>
+      <p><a href="https://github.com/Tianhao1314/semg-impedance-prediction/blob/main/sindy_correct.py">Inspect the state update</a> · <a href="./#experiment">Explore spatial occupancy</a></p>
     </article><a href="./#notes">← Back to research</a></main></body></html>

@@ -2,7 +2,11 @@
 
 [English](https://tianhao1314.github.io/) · [简体中文](https://tianhao1314.github.io/cn.html)
 
-A bilingual portfolio of public work in 3D vision, point cloud compression and reproducible evaluation. The pages use plain HTML, CSS and JavaScript. No build, third-party scripts or tracking are required.
+My PhD interests are world models, 3D vision and embodied AI. This site separates these research interests from my completed work on [motion prediction](https://tianhao1314.github.io/#dynamics) and point cloud compression.
+
+The [multimodal prediction note](https://tianhao1314.github.io/notes.html#multimodal) discusses the difference between rolling a model forward with supplied inputs and forecasting from past observations.
+
+The pages use plain HTML, CSS and JavaScript. No build, third-party scripts or tracking are required.
 
 ## Explore the occupancy experiment
 
@@ -21,4 +25,4 @@ The exporter uses Python and the public probe package. The browser only reads th
 
 - `index.html` and `cn.html` contain the English and Chinese versions. The old `en.html` link still works.
 - `style.css`, `sample.js` and `experiment.js` provide the layout, example data and interactive figure.
-- [Earlier writing](notes.html) collects independent simulation and robotics notes.
+- [Earlier writing](https://tianhao1314.github.io/notes.html) collects independent simulation and robotics notes.

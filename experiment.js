@@ -37,7 +37,7 @@ function showLevel() {
   byId('a').textContent = mean(a);
   byId('b').textContent = mean(b);
   const bars = document.querySelector('.bars');
-  const table = document.querySelector('tbody');
+  const table = byId('histogram-data');
   bars.replaceChildren();
   table.replaceChildren();
   a.forEach((v, i) => {

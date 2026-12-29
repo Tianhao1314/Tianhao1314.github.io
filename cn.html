@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>吴天昊 · 三维视觉与点云压缩</title>
-<meta name="description" content="吴天昊，德国埃尔朗根–纽伦堡大学机电一体化硕士生。研究兴趣包括三维视觉、点云压缩与可复现实验。">
+<title>吴天昊 · 世界模型、三维视觉与具身智能</title>
+<meta name="description" content="吴天昊，FAU 机电一体化硕士生，申请世界模型与具身智能方向博士。研究经历包括点云压缩、三维表征、运动预测与动力学辨识。">
 <link rel="canonical" href="https://tianhao1314.github.io/cn.html">
 <link rel="alternate" hreflang="en" href="https://tianhao1314.github.io/">
 <link rel="alternate" hreflang="zh-CN" href="https://tianhao1314.github.io/cn.html">
@@ -20,13 +20,33 @@
 <section id="about">
 <div class="intro">
 <h1>吴天昊 <span lang="en">Tianhao Wu</span></h1>
-<p class="lead">三维视觉与学习型点云压缩</p>
-<p>我在德国埃尔朗根–纽伦堡大学（FAU）攻读机电一体化硕士，预计于 2027 年 2 月毕业，正在申请计算机视觉方向博士。</p>
-<p>在 FAU 多媒体通信与信号处理教研室，我设计并训练了点云颜色压缩模型。我关注两个问题：在相同重建质量下，模型能节省多少码率？解码时间又会增加多少？</p>
+<p class="lead">面向具身智能的世界模型</p>
+<p>我正在申请<strong>世界模型</strong>方向的博士，希望研究如何用紧凑的三维场景表征，让机器人在行动前预测物体会怎样运动。</p>
+<p>我在德国埃尔朗根–纽伦堡大学（FAU）攻读机电一体化硕士，预计于 2027 年 2 月毕业。已有研究涵盖点云压缩、运动预测与系统辨识。</p>
 <div class="more" id="links"><a href="mailto:Tianhao.Wu.Mechatronik@outlook.com">邮件联系</a><a href="https://github.com/Tianhao1314">GitHub 主页 ↗</a></div>
 </div><img class="portrait" src="photo.png" width="180" height="180" alt="吴天昊">
 </section>
 <section id="research">
+<div class="question">
+<div class="eyebrow">博士研究兴趣</div>
+<h2>行动之前，机器人需要记住什么？</h2>
+<p>设想两块完全一样的积木。机器人用同样的力推第一块的正中和第二块的边角。世界模型需要保留哪些形状、运动和接触信息，才能预测积木会滑动多远、转动多少？</p>
+<p>在 FAU 的硕士研究中，我设计并训练了点云颜色压缩模型，考察保留重建细节需要付出多少码率代价。博士阶段，我想进一步研究其中哪些细节会影响对一连串动作后果的预测。</p>
+<a href="notes.html#multimodal">阅读多模态预测笔记（英文） →</a>
+</div>
+<section id="dynamics">
+<div class="eyebrow">独立研究<span> / </span>遥操作仿真</div>
+<h2>从肌电信号预测运动</h2>
+<p>我用合成表面肌电与运动学信号，比较五类模型在 50、100 和 200 毫秒时对末端执行器位置和刚度的预测表现。随后，我用非线性动力学稀疏辨识方法（SINDy）拟合了六个状态方程。</p>
+<figure class="evidence">
+<table><caption>模拟插销装配 · SINDy 推演 100 毫秒</caption>
+<thead><tr><th scope="col">肌电信号生成方式</th><th scope="col">平均位置误差</th><th scope="col">非零项数</th></tr></thead>
+<tbody><tr><th scope="row">线性混合</th><td>7.0 毫米</td><td>44</td></tr>
+<tr><th scope="row">加入饱和、漂移与额外噪声</th><td>7.0 毫米</td><td>83</td></tr></tbody></table>
+<figcaption>两组的平均位置误差保留一位小数时相同，但方程的非零项总数几乎翻倍。每次推演均从已知状态出发，每一步都使用给定的模拟肌电信号。</figcaption>
+</figure>
+<div class="more"><a href="https://github.com/Tianhao1314/semg-impedance-prediction">仿真与结果</a><a href="https://github.com/Tianhao1314/semg-impedance-prediction/blob/main/sindy_robustness.py">稳健性实验代码</a></div>
+</section>
 <div id="experiment"><div class="eyebrow">交互实验<span> / </span>合成点云</div>
 <h2>均值掩盖了什么？</h2>
 <p>在八叉树第 5 层，球面和模拟激光雷达扫描的平均占用子体素数非常接近。但恰好有四个子体素被占用的父体素，各占多少？</p>
@@ -42,13 +62,16 @@
 </figure>
 <details><summary>数据与方法</summary>
 <p>每组包含四个点云，每个点云有 20 万个点。我对各自的立方包围盒递归八分七次，统计每个非空父体素中非空子体素的个数。每组柱形表示对应个数的父体素占比。两张示意图各抽样 2,400 个点，统计使用全部 160 万个点，仅描述几何分布。</p>
-<table><thead><tr><th>子体素数</th><th>球面</th><th>扫描线</th></tr></thead><tbody></tbody></table>
+<table><thead><tr><th>子体素数</th><th>球面</th><th>扫描线</th></tr></thead><tbody id="histogram-data"></tbody></table>
 </details>
 <div class="more"><a href="https://github.com/Tianhao1314/pcc-corpus-probe#install-and-run">复现实验</a><a href="https://github.com/Tianhao1314/pcc-corpus-probe/tree/main/pcc_corpus_probe">Python 源码</a></div></div>
-<h2 class="section-title">代表项目</h2>
-<article class="row"><h3>率失真评测</h3><div><p>我编写了一个 Python 工具包，在计算 BD-rate 前检查曲线的质量区间是否重叠。对于只有一个工作点的模型，工具在参考曲线上插值，比较相同质量下的码率。</p><div class="more"><a href="https://github.com/Tianhao1314/pcc-eval-toolkit/blob/main/README.zh-CN.md">工具包</a><a href="https://github.com/Tianhao1314/pcc-eval-toolkit/blob/main/pcc_eval/selftest.py">解析测试</a></div></div></article><article class="row"><h3>PCGCv2 复现</h3><div><p>我用原作者发布的几何压缩模型，在 8iVFB 的四个序列上分别测试七个码率点。对照原作者的参考表，全部 28 个工作点中 D1 或 D2 PSNR 的最大绝对偏差为 <strong>0.0025 dB</strong>。</p><div class="more"><a href="https://github.com/Tianhao1314/pcgcv2-reproduction/blob/main/report/PCGCv2_Reproduction_Report_zh.pdf">中文报告（PDF）</a><a href="https://github.com/Tianhao1314/pcgcv2-reproduction">曲线与日志</a></div></div></article><article class="row"><h3>共享 GPU 集群训练</h3><div><p>我用 Slurm 作业依赖和检查点，在单个作业限时 24 小时的共享集群上连续训练多天。脚本展示了切换分区时如何协调作业恢复与写入。</p><div class="more"><a href="https://github.com/Tianhao1314/slurm-resilient-training/blob/main/README.zh-CN.md">Slurm 模板</a></div></div></article><article class="row"><h3>遥操作中的运动预测</h3><div><p>在仿真实验中，我用合成的表面肌电与运动信号，比较五类模型在 50、100 和 200 毫秒预测时长下的表现。随后改变信号生成方式，检验结果对仿真假设的敏感程度。</p><div class="more"><a href="https://github.com/Tianhao1314/semg-impedance-prediction">仿真代码</a><a href="https://github.com/Tianhao1314/semg-impedance-prediction/blob/main/sindy_robustness.py">稳健性分析</a></div></div></article>
+<h2 class="section-title">三维视觉与研究工具</h2>
+<article class="row"><h3>率失真评测</h3><div><p>我编写了一个 Python 工具包，在计算 BD-rate 前检查曲线的质量区间是否重叠。对于只有一个工作点的模型，工具在参考曲线上插值，比较相同质量下的码率。</p><div class="more"><a href="https://github.com/Tianhao1314/pcc-eval-toolkit/blob/main/README.zh-CN.md">工具包</a><a href="https://github.com/Tianhao1314/pcc-eval-toolkit/blob/main/pcc_eval/selftest.py">解析测试</a></div></div></article>
+<article class="row"><h3>PCGCv2 复现</h3><div><p>我用原作者发布的几何压缩模型，在 8iVFB 的四个序列上分别测试七个码率点。对照原作者的参考表，全部 28 个工作点中 D1 或 D2 PSNR 的最大绝对偏差为 <strong>0.0025 dB</strong>。</p><div class="more"><a href="https://github.com/Tianhao1314/pcgcv2-reproduction/blob/main/report/PCGCv2_Reproduction_Report_zh.pdf">中文报告（PDF）</a><a href="https://github.com/Tianhao1314/pcgcv2-reproduction">曲线与日志</a></div></div></article>
+<article class="row"><h3>共享 GPU 集群训练</h3><div><p>我用 Slurm 作业依赖和检查点，在单个作业限时 24 小时的共享集群上连续训练多天。脚本展示了切换分区时如何协调作业恢复与写入。</p><div class="more"><a href="https://github.com/Tianhao1314/slurm-resilient-training/blob/main/README.zh-CN.md">Slurm 模板</a></div></div></article>
 </section>
 <section id="notes"><h2 class="section-title">研究笔记</h2>
+<article class="row"><h3>多模态预测</h3><div><p>模型在每一步可以得到哪些信息？这会如何影响我们对预测结果的解读？从模拟插销装配任务说起。</p><div class="more"><a href="notes.html#multimodal">阅读英文笔记</a><a href="notes.html#robustness">信号生成方式的影响</a></div></div></article>
 <article class="row"><h3>点云压缩</h3><div><p>五篇笔记串联稀疏表示、几何编码、属性编码、熵模型和评测，并附有中英文术语表。</p><div class="more"><a href="https://github.com/Tianhao1314/pcc-notes">系列笔记</a><a href="https://github.com/Tianhao1314/pcc-notes/blob/main/glossary.md">术语表</a></div></div></article>
 <article class="row"><h3>机器人与控制</h3><div><p>早期仿真笔记，讨论系统辨识、遥操作和模型敏感性。</p><div class="more"><a href="notes.html">阅读英文存档</a></div></div></article>
 </section>

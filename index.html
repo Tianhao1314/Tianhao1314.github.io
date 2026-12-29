@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tianhao Wu · 3D vision and point cloud compression</title>
-<meta name="description" content="Tianhao Wu studies 3D vision and point cloud compression at FAU Erlangen-Nürnberg. Explore open-source tools, reproduction studies and research notes.">
+<title>Tianhao Wu · World models, 3D vision and embodied AI</title>
+<meta name="description" content="Tianhao Wu is seeking a PhD in world models for embodied AI. Explore his work in motion prediction, system identification and 3D point cloud compression at FAU and in independent simulations.">
 <link rel="canonical" href="https://tianhao1314.github.io/">
 <link rel="alternate" hreflang="en" href="https://tianhao1314.github.io/">
 <link rel="alternate" hreflang="zh-CN" href="https://tianhao1314.github.io/cn.html">
@@ -20,13 +20,33 @@
 <section id="about">
 <div class="intro">
 <h1>Tianhao Wu <span lang="zh-CN">吴天昊</span></h1>
-<p class="lead">3D vision and learned point cloud compression</p>
-<p>I’m an M.Sc. student in Mechatronics at FAU Erlangen-Nürnberg, Germany. I expect to graduate in February 2027 and am seeking a PhD position in computer vision.</p>
-<p>At the Chair of Multimedia Communications and Signal Processing, I designed and trained models for point cloud color compression. I measure how much bitrate a model saves at the same reconstruction quality and what it costs in decoding time.</p>
+<p class="lead">World models for embodied AI</p>
+<p>I’m seeking a PhD position in <strong>world models</strong>. I want to study how a robot can use a compact 3D representation of its surroundings to predict the consequences of its actions.</p>
+<p>I’m completing an M.Sc. in Mechatronics at FAU Erlangen-Nürnberg, Germany, with graduation expected in February 2027. My work spans point cloud compression, motion prediction and system identification.</p>
 <div class="more" id="links"><a href="mailto:Tianhao.Wu.Mechatronik@outlook.com">Email me</a><a href="https://github.com/Tianhao1314">GitHub profile ↗</a></div>
 </div><img class="portrait" src="photo.png" width="180" height="180" alt="Tianhao Wu">
 </section>
 <section id="research">
+<div class="question">
+<div class="eyebrow">PhD research interests</div>
+<h2>What should a robot remember before it acts?</h2>
+<p>Imagine two identical blocks. A robot pushes one near its center and the other near a corner with the same force. Which details about shape, motion and contact would a world model need to keep to predict how far each block slides and how much it rotates?</p>
+<p>In my master’s research at FAU, I designed and trained models to compress point cloud colors. I measured the cost of preserving detail for reconstruction. I now want to ask how much of that detail matters for predicting the effects of a sequence of actions.</p>
+<a href="notes.html#multimodal">Read my notes on multimodal prediction →</a>
+</div>
+<section id="dynamics">
+<div class="eyebrow">Independent study<span> / </span>Teleoperation simulation</div>
+<h2>Predicting motion from muscle signals</h2>
+<p>I compared five models for predicting end-effector position and stiffness from synthetic surface EMG and motion signals at 50, 100 and 200 ms. In a separate experiment, I used sparse identification of nonlinear dynamics (SINDy) to learn six state equations.</p>
+<figure class="evidence">
+<table><caption>SINDy at 100 ms · Simulated peg insertion</caption>
+<thead><tr><th scope="col">Muscle signal generator</th><th scope="col">Mean position error</th><th scope="col">Active terms</th></tr></thead>
+<tbody><tr><th scope="row">Linear mixing</th><td>7.0 mm</td><td>44</td></tr>
+<tr><th scope="row">Saturation, drift and added noise</th><td>7.0 mm</td><td>83</td></tr></tbody></table>
+<figcaption>The mean position error agreed to one decimal place, yet the equations needed nearly twice as many terms. Each rollout started from the known state and used simulated muscle signals at every step.</figcaption>
+</figure>
+<div class="more"><a href="https://github.com/Tianhao1314/semg-impedance-prediction">Simulation and results</a><a href="https://github.com/Tianhao1314/semg-impedance-prediction/blob/main/sindy_robustness.py">Robustness code</a></div>
+</section>
 <div id="experiment"><div class="eyebrow">Interactive experiment<span> / </span>Synthetic point clouds</div>
 <h2>What does an average hide?</h2>
 <p>A spherical surface and a simulated LiDAR scan have nearly the same mean occupancy at level 5. But how often does a parent voxel have exactly four occupied children?</p>
@@ -42,13 +62,16 @@
 </figure>
 <details><summary>Data and method</summary>
 <p>I generated four clouds of 200,000 points per group. For each cloud, I divided its cubic bounding box into octants seven times and counted occupied children per occupied parent. Each pair of bars shows the fraction of parents with that count. The point views show 2,400 sampled points each. The statistics use all 1.6 million points and describe geometry only.</p>
-<table><thead><tr><th>Children</th><th>Sphere</th><th>Scan lines</th></tr></thead><tbody></tbody></table>
+<table><thead><tr><th>Children</th><th>Sphere</th><th>Scan lines</th></tr></thead><tbody id="histogram-data"></tbody></table>
 </details>
 <div class="more"><a href="https://github.com/Tianhao1314/pcc-corpus-probe#install-and-run">Reproduce the experiment</a><a href="https://github.com/Tianhao1314/pcc-corpus-probe/tree/main/pcc_corpus_probe">Python source</a></div></div>
-<h2 class="section-title">Selected projects</h2>
-<article class="row"><h3>Rate–distortion evaluation</h3><div><p>I built a Python toolkit to compare compression methods. It checks that quality ranges overlap before computing BD-rate. For a single operating point it interpolates the reference curve at the same quality.</p><div class="more"><a href="https://github.com/Tianhao1314/pcc-eval-toolkit">Python package</a><a href="https://github.com/Tianhao1314/pcc-eval-toolkit/blob/main/pcc_eval/selftest.py">Analytic tests</a></div></div></article><article class="row"><h3>PCGCv2 reproduction</h3><div><p>I evaluated the original authors’ geometry compression models on four 8iVFB sequences at seven rates each. Across all 28 points, the largest D1 or D2 PSNR difference from their reference tables was <strong>0.0025 dB</strong>.</p><div class="more"><a href="https://github.com/Tianhao1314/pcgcv2-reproduction/blob/main/report/PCGCv2_Reproduction_Report.pdf">Report (PDF)</a><a href="https://github.com/Tianhao1314/pcgcv2-reproduction">Curves and logs</a></div></div></article><article class="row"><h3>Training on shared GPUs</h3><div><p>I used Slurm job dependencies and checkpoints to run multi-day training under a 24-hour limit per job. The scripts show how I coordinated restarts when switching partitions.</p><div class="more"><a href="https://github.com/Tianhao1314/slurm-resilient-training">Slurm templates</a></div></div></article><article class="row"><h3>Prediction for teleoperation</h3><div><p>In a simulation, I compared five sequence models at 50, 100 and 200 ms using synthetic muscle and motion signals. I then changed the data generator to test how sensitive the predictions were to its assumptions.</p><div class="more"><a href="https://github.com/Tianhao1314/semg-impedance-prediction">Simulation</a><a href="https://github.com/Tianhao1314/semg-impedance-prediction/blob/main/sindy_robustness.py">Robustness study</a></div></div></article>
+<h2 class="section-title">3D vision and research tools</h2>
+<article class="row"><h3>Rate–distortion evaluation</h3><div><p>I built a Python toolkit to compare compression methods. It checks that quality ranges overlap before computing BD-rate. For a single operating point it interpolates the reference curve at the same quality.</p><div class="more"><a href="https://github.com/Tianhao1314/pcc-eval-toolkit">Python package</a><a href="https://github.com/Tianhao1314/pcc-eval-toolkit/blob/main/pcc_eval/selftest.py">Analytic tests</a></div></div></article>
+<article class="row"><h3>PCGCv2 reproduction</h3><div><p>I evaluated the original authors’ geometry compression models on four 8iVFB sequences at seven rates each. Across all 28 points, the largest D1 or D2 PSNR difference from their reference tables was <strong>0.0025 dB</strong>.</p><div class="more"><a href="https://github.com/Tianhao1314/pcgcv2-reproduction/blob/main/report/PCGCv2_Reproduction_Report.pdf">Report (PDF)</a><a href="https://github.com/Tianhao1314/pcgcv2-reproduction">Curves and logs</a></div></div></article>
+<article class="row"><h3>Training on shared GPUs</h3><div><p>I used Slurm job dependencies and checkpoints to run multi-day training under a 24-hour limit per job. The scripts show how I coordinated restarts when switching partitions.</p><div class="more"><a href="https://github.com/Tianhao1314/slurm-resilient-training">Slurm templates</a></div></div></article>
 </section>
 <section id="notes"><h2 class="section-title">Writing</h2>
+<article class="row"><h3>Multimodal prediction</h3><div><p>How does the information available at each step change what we can conclude from a dynamics model? A reflection on a synthetic peg-in-hole task.</p><div class="more"><a href="notes.html#multimodal">Read the research note</a><a href="notes.html#robustness">Generator sensitivity</a></div></div></article>
 <article class="row"><h3>Point cloud compression</h3><div><p>Five notes on sparse representations, geometry, attributes, entropy models and evaluation. I maintain an English–Chinese glossary alongside the notes.</p><div class="more"><a href="https://github.com/Tianhao1314/pcc-notes">Read the notes</a><a href="https://github.com/Tianhao1314/pcc-notes/blob/main/glossary.md">Glossary</a></div></div></article>
 <article class="row"><h3>Robotics and control</h3><div><p>Earlier notes on system identification, teleoperation and model sensitivity in simulation.</p><div class="more"><a href="notes.html">Browse the archive</a></div></div></article>
 </section>
