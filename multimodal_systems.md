@@ -2,9 +2,9 @@
 
 A reflection on the [synthetic teleoperation study](https://github.com/Tianhao1314/semg-impedance-prediction) and my interest in world models for embodied AI.
 
-Suppose I pause a simulated peg insertion and ask where the peg will be in 100 ms. A window of motion and muscle observations gives a model a history. A state equation supplied with a sequence of muscle inputs throughout that interval gets additional information. These are distinct prediction problems.
+At the setting labeled 100 ms, SINDy starts from the known position and stiffness, then integrates for ten 10 ms steps using supplied muscle signals. The window models have the same target, but their final input row is 110 ms before it.
 
-I implemented both. The sequence predictors use a past window. The [SINDy implementation](https://github.com/Tianhao1314/semg-impedance-prediction/blob/main/sindy_correct.py) integrates six state variables from a known initial position and stiffness using the simulated muscle sequence. The signal generator encodes stiffness with a 60 ms lead, so access to that sequence matters.
+I computed velocities with centered differences, so the final velocity includes the next position sample. I also generated the muscle signals from stiffness up to 60 ms later. In the separate five-model study, filtered channels used a maximum over each complete trajectory. These offline comparisons cannot establish a real-time prediction lead. See the [timing table](https://github.com/Tianhao1314/semg-impedance-prediction#how-to-read-the-time-labels) and [SINDy implementation](https://github.com/Tianhao1314/semg-impedance-prediction/blob/main/sindy_correct.py).
 
 ![Position prediction error across methods and horizons](results.svg)
 

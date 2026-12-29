@@ -8,7 +8,6 @@
     .grid { stroke: #e5e7eb; stroke-width: 0.5; stroke-dasharray: 3,3; fill: none; }
     .group-label { fill: #1a2332; font-size: 14px; font-weight: 500; }
     .legend-text { fill: #1a2332; font-size: 13px; }
-    .star { fill: #d97706; font-weight: 700; }
     @media (prefers-color-scheme: dark) {
       .title, .group-label, .legend-text, .value-label { fill: #e6edf3; }
       .subtitle, .axis-text { fill: #9aa5b8; }
@@ -18,7 +17,7 @@
   </style>
 
   <text x="480" y="32" text-anchor="middle" class="title">Position prediction error (mm) — design-space follow-up</text>
-  <text x="480" y="54" text-anchor="middle" class="subtitle">Synthetic peg-in-hole, same train/test split. Lower is better. ★ best at horizon.</text>
+  <text x="480" y="54" text-anchor="middle" class="subtitle">SINDy uses supplied inputs. The other models use offline windows. Compare each method across settings.</text>
 
   <!-- Plot area: x [100, 880], y [80, 320]. Y scale 0–30 mm; 1 mm = 8 px. -->
   <line x1="100" y1="80"  x2="100" y2="320" class="axis-line"/>
@@ -38,7 +37,7 @@
 
   <!-- 50 ms group (center x=260; bar w=36, gap=6, group w=162; first bar x=179) -->
   <rect x="179" y="288.8" width="36" height="31.2"  fill="#2563eb"/>
-  <text x="197" y="283.8" text-anchor="middle" class="value-label" font-weight="600">3.9 <tspan class="star">★</tspan></text>
+  <text x="197" y="283.8" text-anchor="middle" class="value-label">3.9</text>
   <rect x="221" y="250.4" width="36" height="69.6"  fill="#6b7280"/>
   <text x="239" y="245.4" text-anchor="middle" class="value-label">8.7</text>
   <rect x="263" y="242.4" width="36" height="77.6"  fill="#d97706"/>
@@ -49,7 +48,7 @@
 
   <!-- 100 ms group (center x=490) -->
   <rect x="409" y="264"   width="36" height="56"    fill="#2563eb"/>
-  <text x="427" y="259"   text-anchor="middle" class="value-label" font-weight="600">7.0 <tspan class="star">★</tspan></text>
+  <text x="427" y="259"   text-anchor="middle" class="value-label">7.0</text>
   <rect x="451" y="242.4" width="36" height="77.6"  fill="#6b7280"/>
   <text x="469" y="237.4" text-anchor="middle" class="value-label">9.7</text>
   <rect x="493" y="234.4" width="36" height="85.6"  fill="#d97706"/>
@@ -64,12 +63,12 @@
   <rect x="681" y="223.2" width="36" height="96.8"  fill="#6b7280"/>
   <text x="699" y="218.2" text-anchor="middle" class="value-label">12.1</text>
   <rect x="723" y="235.2" width="36" height="84.8"  fill="#d97706"/>
-  <text x="741" y="230.2" text-anchor="middle" class="value-label" font-weight="600">10.6 <tspan class="star">★</tspan></text>
+  <text x="741" y="230.2" text-anchor="middle" class="value-label">10.6</text>
   <rect x="765" y="125.6" width="36" height="194.4" fill="#dc2626"/>
   <text x="783" y="120.6" text-anchor="middle" class="value-label">24.3</text>
   <text x="720" y="345" text-anchor="middle" class="group-label">200 ms</text>
 
-  <text x="490" y="380" text-anchor="middle" class="axis-text">prediction horizon</text>
+  <text x="490" y="380" text-anchor="middle" class="axis-text">SINDy integration time (add 10 ms for the gap from the final window row to the target)</text>
 
   <!-- Legend -->
   <g class="legend-text">

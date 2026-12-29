@@ -3,7 +3,7 @@
 <title>Robotics and control notes · Tianhao Wu</title><link rel="stylesheet" href="style.css"></head>
 <body><main class="archive"><a href="./#notes">← Tianhao Wu</a><h1>Robotics and control notes</h1>
 <p>May 2026 · Independent simulations and design sketches. All sEMG data in these notes are synthetic.</p>
-<div class="reading-note"><strong>Reading these experiments.</strong> The sequence models take a window of observations. SINDy starts from the known position and stiffness and receives simulated muscle inputs throughout the rollout. These protocols give the models different information. See the <a href="#multimodal">note on multimodal prediction</a> for why that distinction matters.</div>
+<div class="reading-note"><strong>Reading these experiments.</strong> The sequence models use offline observation windows. Their last input timestamp falls 10 ms before the reference time used in the plots. SINDy starts from the known position and stiffness and receives simulated muscle inputs throughout the rollout. These protocols give the models different information. See the <a href="#multimodal">note on multimodal prediction</a> for why that distinction matters.</div>
 <article><h3 id="robustness">How sensitive are the equations to the signal generator?</h3>
       <p class="post-meta">2026-05-19 &mdash; ablation on the SINDy follow-up below</p>
 
@@ -49,7 +49,7 @@
             }
           </style>
 
-          <text x="480" y="28" text-anchor="middle" class="rb-title">Stiffness error at 100&#8239;ms horizon &mdash; robustness ablation</text>
+          <text x="480" y="28" text-anchor="middle" class="rb-title">Stiffness error at the nominal 100 ms setting</text>
           <text x="480" y="50" text-anchor="middle" class="rb-subtitle">Easy (linear W, additive noise) vs Hard (tanh + fatigue drift + heteroscedastic noise). Lower is better.</text>
 
           <!-- axes -->
@@ -109,7 +109,7 @@
             <rect x="560" y="418" width="16" height="14" fill="#d97706"/><text x="582" y="430">hard generator (tanh + fatigue)</text>
           </g>
         </svg>
-        <figcaption>Mean stiffness error at 100 ms. Compare each method across generators. SINDy received simulated inputs throughout the rollout. The other models received observation windows. <a href="https://github.com/Tianhao1314/semg-impedance-prediction#robustness-ablation-may-2026">Full tables and protocol</a>.</figcaption>
+        <figcaption>Mean stiffness error by generator. SINDy used 100 ms of supplied inputs. For the other models, the final window timestamp was 110 ms before the target. <a href="https://github.com/Tianhao1314/semg-impedance-prediction#robustness-ablation-may-2026">Full tables and protocol</a>.</figcaption>
       </figure>
 
       <p>
@@ -310,8 +310,8 @@
 
       <h3 id="multimodal">What does a model know when it predicts the next state?</h3>
       <p class="post-meta">Multimodal prediction · A reflection on my May 2026 teleoperation simulation</p>
-      <p>Suppose I stop a simulated peg insertion at one instant and ask where the peg will be in 100 ms. There are two ways to ask that question. I can give the model the motion and muscle signals observed so far. Or I can give it the current state and a sequence of muscle signals for the next 100 ms. The second version also tells it something about the future.</p>
-      <p>In my experiment the window-based models answer the first question. The SINDy equations answer the second. The simulator even generates the muscle signal with a 60 ms lead relative to stiffness. The numerical gap between methods cannot isolate the effect of the model architecture.</p>
+      <p>At the setting labeled 100 ms, SINDy starts from the known position and stiffness, then integrates for ten 10 ms steps using supplied muscle signals. The window models have the same target, but their final input row is 110 ms before it.</p>
+      <p>I computed velocities with centered differences, so the final velocity includes the next position sample. I also generated the muscle signals from stiffness up to 60 ms later. In the separate five-model study, filtered channels used a maximum over each complete trajectory. These offline comparisons cannot establish a real-time prediction lead. See the <a href="https://github.com/Tianhao1314/semg-impedance-prediction#how-to-read-the-time-labels">timing table</a>.</p>
 
       <figure>
         <!-- Inline results SVG. Also exported as results.svg for sharing. -->
@@ -325,7 +325,6 @@
             .rs-grid { stroke: #e5e7eb; stroke-width: 0.5; stroke-dasharray: 3,3; fill: none; }
             .rs-group-label { fill: #1a2332; font-size: 14px; font-weight: 500; }
             .rs-legend-text { fill: #1a2332; font-size: 13px; }
-            .rs-star { fill: #d97706; font-weight: 700; }
             @media (prefers-color-scheme: dark) {
               .rs-title, .rs-group-label, .rs-legend-text, .rs-value-label { fill: #e6edf3; }
               .rs-subtitle, .rs-axis-text { fill: #9aa5b8; }
@@ -334,7 +333,7 @@
             }
           </style>
           <text x="480" y="32" text-anchor="middle" class="rs-title">Position prediction error (mm) — design-space follow-up</text>
-          <text x="480" y="54" text-anchor="middle" class="rs-subtitle">Synthetic peg-in-hole, fixed 6/2 train/test split (shared across the 4 methods). Lower is better. ★ best at horizon.</text>
+          <text x="480" y="54" text-anchor="middle" class="rs-subtitle">SINDy uses supplied inputs. The other models use offline windows. Compare each method across settings.</text>
           <line x1="100" y1="80"  x2="100" y2="320" class="rs-axis-line"/>
           <line x1="100" y1="320" x2="880" y2="320" class="rs-axis-line"/>
           <g class="rs-axis-text" text-anchor="end">
@@ -349,7 +348,7 @@
           <text x="55" y="200" text-anchor="middle" class="rs-axis-text" transform="rotate(-90 55 200)">mean position error (mm)</text>
           <!-- 50 ms -->
           <rect x="179" y="288.8" width="36" height="31.2"  fill="#2563eb"/>
-          <text x="197" y="283.8" text-anchor="middle" class="rs-value-label" font-weight="600">3.9 <tspan class="rs-star">★</tspan></text>
+          <text x="197" y="283.8" text-anchor="middle" class="rs-value-label">3.9</text>
           <rect x="221" y="250.4" width="36" height="69.6"  fill="#6b7280"/>
           <text x="239" y="245.4" text-anchor="middle" class="rs-value-label">8.7</text>
           <rect x="263" y="242.4" width="36" height="77.6"  fill="#d97706"/>
@@ -359,7 +358,7 @@
           <text x="260" y="345" text-anchor="middle" class="rs-group-label">50 ms</text>
           <!-- 100 ms -->
           <rect x="409" y="264"   width="36" height="56"    fill="#2563eb"/>
-          <text x="427" y="259"   text-anchor="middle" class="rs-value-label" font-weight="600">7.0 <tspan class="rs-star">★</tspan></text>
+          <text x="427" y="259"   text-anchor="middle" class="rs-value-label">7.0</text>
           <rect x="451" y="242.4" width="36" height="77.6"  fill="#6b7280"/>
           <text x="469" y="237.4" text-anchor="middle" class="rs-value-label">9.7</text>
           <rect x="493" y="234.4" width="36" height="85.6"  fill="#d97706"/>
@@ -373,11 +372,11 @@
           <rect x="681" y="223.2" width="36" height="96.8"  fill="#6b7280"/>
           <text x="699" y="218.2" text-anchor="middle" class="rs-value-label">12.1</text>
           <rect x="723" y="235.2" width="36" height="84.8"  fill="#d97706"/>
-          <text x="741" y="230.2" text-anchor="middle" class="rs-value-label" font-weight="600">10.6 <tspan class="rs-star">★</tspan></text>
+          <text x="741" y="230.2" text-anchor="middle" class="rs-value-label">10.6</text>
           <rect x="765" y="125.6" width="36" height="194.4" fill="#dc2626"/>
           <text x="783" y="120.6" text-anchor="middle" class="rs-value-label">24.3</text>
           <text x="720" y="345" text-anchor="middle" class="rs-group-label">200 ms</text>
-          <text x="490" y="380" text-anchor="middle" class="rs-axis-text">prediction horizon</text>
+          <text x="490" y="380" text-anchor="middle" class="rs-axis-text">SINDy integration time (add 10 ms for the gap from the final window row to the target)</text>
           <g class="rs-legend-text">
             <rect x="195" y="402" width="16" height="14" fill="#2563eb"/><text x="217" y="414">SINDy (dynamics discovery)</text>
             <rect x="440" y="402" width="16" height="14" fill="#6b7280"/><text x="462" y="414">Ridge</text>
@@ -385,7 +384,7 @@
             <rect x="585" y="402" width="16" height="14" fill="#dc2626"/><text x="607" y="414">LSTM</text>
           </g>
         </svg>
-        <figcaption>Mean position error for two simulated test users. The methods have different inputs. Compare the change across horizons within each method. <a href="https://github.com/Tianhao1314/semg-impedance-prediction/blob/main/results_sindy.md">Evaluation protocol</a>.</figcaption>
+        <figcaption>Mean position error for two simulated test users. The labels show SINDy integration times. The three window-to-target intervals are 60, 110 and 210 ms. Compare each method across settings. <a href="https://github.com/Tianhao1314/semg-impedance-prediction/blob/main/results_sindy.md">Evaluation protocol</a>.</figcaption>
       </figure>
       <p><strong>Why this matters for world models.</strong> A robot can specify a candidate action before it moves. It cannot yet observe the resulting contact or the next camera frame. I want to study representations that let a model anticipate those consequences using only what would be available when choosing the action.</p>
       <p>My work on point clouds gives me another way to think about the problem. A representation can reconstruct a scene well and still lose a small geometric detail at a contact point. I would like to compare predictions for different actions from the same initial scene, then examine how those predictions change as the representation becomes more compact.</p>
